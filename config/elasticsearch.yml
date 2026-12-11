@@ -1,0 +1,22 @@
+# nfl-elastic: single-node Elasticsearch for nfl-rest search
+
+cluster.name: nfl
+node.name: nfl-elastic
+discovery.type: single-node
+
+network.host: 0.0.0.0
+http.port: 9200
+
+# Security is off: ES is only reachable on the internal Docker network.
+# Do not publish port 9200 or proxy it through nginx.
+xpack.security.enabled: false
+
+# Features we do not use
+xpack.ml.enabled: false
+ingest.geoip.downloader.enabled: false
+
+# nfl-rest creates every index explicitly; stop typos creating new indexes
+action.auto_create_index: false
+
+# Index deletes must name the index (no wildcards)
+action.destructive_requires_name: true

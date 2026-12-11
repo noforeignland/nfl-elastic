@@ -1,0 +1,74 @@
+### Cluster health
+GET http://localhost:9200/_cluster/health?pretty
+
+### Node info (version, JVM)
+GET http://localhost:9200/
+
+### List indexes
+GET http://localhost:9200/_cat/indices?v
+
+### Delete the index (the next sync run rebuilds it)
+DELETE http://localhost:9200/search-v1
+
+### List aliases
+GET http://localhost:9200/_cat/aliases?v
+
+### Mapping and _meta of the index behind the search alias
+GET http://localhost:9200/search/_mapping?pretty
+
+### Document count behind the search alias
+GET http://localhost:9200/search/_count
+
+### Document count by type
+POST http://localhost:9200/search/_search
+Content-Type: application/json
+
+{ "size": 0, "aggs": { "types": { "terms": { "field": "type" } } } }
+
+### Simple search: fuzzy name match
+POST http://localhost:9200/search/_search
+Content-Type: application/json
+
+{
+  "size": 20,
+  "_source": ["type", "id", "name"],
+  "query": {
+    "match": { "name": { "query": "olhao", "fuzziness": "AUTO" } }
+  }
+}
+
+### Full search: fuzzy + prefix + exact first + distance
+POST http://localhost:9200/search/_search
+Content-Type: application/json
+
+{
+  "size": 50,
+  "_source": ["type", "id", "name", "userName", "location", "placeType", "claimed", "stars", "images", "boatType", "photoUrl", "members", "private"],  "query": {
+    "function_score": {
+      "query": {
+        "bool": {
+          "should": [
+            { "multi_match": { "query": "olhao", "fields": ["name^3", "keywords^2", "crew", "skills", "description"], "fuzziness": "AUTO" } },
+            { "match": { "name.prefix": { "query": "olhao", "boost": 2 } } },
+            { "term": { "userName": "olhao" } }
+          ],
+          "minimum_should_match": 1,
+          "filter": [
+            { "bool": { "should": [
+              { "bool": { "must_not": { "term": { "type": "GROUP" } } } },
+              { "range": { "members": { "gt": 10 } } }
+            ] } }
+          ]
+        }
+      },
+      "functions": [
+        { "filter": { "term": { "name.exact": "olhao" } }, "weight": 1000 },
+        { "filter": { "exists": { "field": "location" } },
+          "gauss": { "location": { "origin": { "lat": 38.70, "lon": -9.14 }, "scale": "50km" } },
+          "weight": 10 }
+      ],
+      "score_mode": "sum",
+      "boost_mode": "sum"
+    }
+  }
+}

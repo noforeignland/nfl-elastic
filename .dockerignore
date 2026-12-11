@@ -1,0 +1,7 @@
+.git
+.idea
+.mvn
+notes
+src
+target
+compose.dev.yml

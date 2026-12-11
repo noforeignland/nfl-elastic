@@ -1,0 +1,3 @@
+# Fixed heap size. Keep -Xms and -Xmx equal.
+-Xms1g
+-Xmx1g

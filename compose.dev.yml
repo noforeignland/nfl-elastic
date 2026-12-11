@@ -1,0 +1,19 @@
+# Local development only. Builds the image natively for your Mac.
+# Start:          docker compose -f compose.dev.yml up -d --build
+# Stop:           docker compose -f compose.dev.yml down
+# Stop and wipe:  docker compose -f compose.dev.yml down -v
+
+services:
+  nfl-elastic:
+    container_name: nfl-elastic
+    build: .
+    image: noforeignland/nfl-elastic:dev
+    environment:
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - nfl_elastic_data:/usr/share/elasticsearch/data
+
+volumes:
+  nfl_elastic_data:
