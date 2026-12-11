@@ -37,6 +37,27 @@ Content-Type: application/json
   }
 }
 
+### A: total matches for "community"
+POST http://localhost:9200/search/_search
+Content-Type: application/json
+
+{
+  "size": 0,
+  "track_total_hits": true,
+  "query": {
+    "bool": {
+      "should": [
+        { "multi_match": { "query": "community", "fields": ["name^3", "keywords^2"], "fuzziness": "AUTO:4,7", "prefix_length": 1 } },
+        { "match": { "name": { "query": "community", "boost": 3 } } },
+        { "multi_match": { "query": "community", "fields": ["description", "crew", "skills"] } },
+        { "match": { "name.prefix": { "query": "community", "boost": 2 } } }
+      ],
+      "minimum_should_match": 1
+    }
+  },
+  "aggs": { "types": { "terms": { "field": "type" } } }
+}
+
 ### Full search: fuzzy + prefix + exact first + distance
 POST http://localhost:9200/search/_search
 Content-Type: application/json
